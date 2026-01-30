@@ -3,6 +3,7 @@
 //
 
 #include <algorithm>
+#include <limits>
 #include "rasterizer.hpp"
 #include <opencv2/opencv.hpp>
 #include <math.h>
@@ -264,19 +265,19 @@ void rst::rasterizer::rasterize_triangle(const Triangle& t, const std::array<Eig
 
 
 
-    float left = INT_MAX;
-    float right = INT_MIN;
-    float bottom = INT_MAX;
-    float top = INT_MIN;
+    float left = std::numeric_limits<float>::max();
+    float right = -std::numeric_limits<float>::max();
+    float bottom = std::numeric_limits<float>::max();
+    float top = -std::numeric_limits<float>::max();
     Eigen::Vector2f minpoint, maxpoint;
     left = std::min(std::min(std::min(v[0].x(), v[1].x()), v[2].x()), left);
     right =std::max(std::max(std::max(v[0].x(), v[1].x()), v[2].x()), right);
     bottom =std::min(std::min(std::min(v[0].y(), v[1].y()), v[2].y()), bottom);
     top = std::max(std::max(std::max(v[0].y(), v[1].y()), v[2].y()), top);
 
-    for (int i = left; i <= right; i++)
+    for (int i = static_cast<int>(std::ceil(left)); i <= static_cast<int>(std::floor(right)); i++)
     {
-        for (int j = bottom; j <= top; j++)
+        for (int j = static_cast<int>(std::ceil(bottom)); j <= static_cast<int>(std::floor(top)); j++)
         {
             if(insideTriangle(i, j, t.v))
             {

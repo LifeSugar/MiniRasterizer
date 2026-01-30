@@ -42,5 +42,13 @@ set_target_properties(Rasterizer PROPERTIES
     VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
 )
 
+# Copy models directory to build directory
+add_custom_command(TARGET Rasterizer POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    "${CMAKE_SOURCE_DIR}/models"
+    "$<TARGET_FILE_DIR:Rasterizer>/models"
+    COMMENT "Copying models directory to build directory"
+)
+
 # Optional: Enable strict compilation warnings
 # target_compile_options(Rasterizer PUBLIC -Wall -Wextra -pedantic)

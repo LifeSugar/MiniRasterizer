@@ -374,7 +374,7 @@ int main(int argc, const char** argv)
     objl::Loader Loader;
     
     // Find correct path from different working directories
-    std::string obj_file = find_resource_path("models/spot/spot_texture.png");
+    std::string obj_file = find_resource_path("models/spot/spot_triangulated_good.obj");
     std::string obj_path = obj_file.substr(0, obj_file.find_last_of("/") + 1);
 
     // Load .obj File
