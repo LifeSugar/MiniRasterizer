@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include "rasterizer.hpp"
-#include <opencv2/opencv.hpp>
 #include <math.h>
 
 
@@ -55,10 +54,10 @@ void rst::rasterizer::draw_line(Eigen::Vector3f begin, Eigen::Vector3f end)
 
     int x,y,dx,dy,dx1,dy1,px,py,xe,ye,i;
 
-    dx=x2-x1;
-    dy=y2-y1;
-    dx1=fabs(dx);
-    dy1=fabs(dy);
+    dx=(int)(x2-x1);
+    dy=(int)(y2-y1);
+    dx1=abs(dx);
+    dy1=abs(dy);
     px=2*dy1-dx1;
     py=2*dx1-dy1;
 
@@ -66,15 +65,15 @@ void rst::rasterizer::draw_line(Eigen::Vector3f begin, Eigen::Vector3f end)
     {
         if(dx>=0)
         {
-            x=x1;
-            y=y1;
-            xe=x2;
+            x=(int)x1;
+            y=(int)y1;
+            xe=(int)x2;
         }
         else
         {
-            x=x2;
-            y=y2;
-            xe=x1;
+            x=(int)x2;
+            y=(int)y2;
+            xe=(int)x1;
         }
         Eigen::Vector2i point = Eigen::Vector2i(x, y);
         set_pixel(point,line_color);
@@ -106,15 +105,15 @@ void rst::rasterizer::draw_line(Eigen::Vector3f begin, Eigen::Vector3f end)
     {
         if(dy>=0)
         {
-            x=x1;
-            y=y1;
-            ye=y2;
+            x=(int)x1;
+            y=(int)y1;
+            ye=(int)y2;
         }
         else
         {
-            x=x2;
-            y=y2;
-            ye=y1;
+            x=(int)x2;
+            y=(int)y2;
+            ye=(int)y1;
         }
         Eigen::Vector2i point = Eigen::Vector2i(x, y);
         set_pixel(point,line_color);
@@ -157,7 +156,7 @@ static bool insideTriangle(int x, int y, const Vector4f* _v){
     f0 = v[1].cross(v[0]);
     f1 = v[2].cross(v[1]);
     f2 = v[0].cross(v[2]);
-    Vector3f p(x,y,1.);
+    Vector3f p(x,y,1.0f);
     if((p.dot(f0)*f0.dot(v[2])>0) && (p.dot(f1)*f1.dot(v[0])>0) && (p.dot(f2)*f2.dot(v[1])>0))
         return true;
     return false;
@@ -172,8 +171,8 @@ static std::tuple<float, float, float> computeBarycentric2D(float x, float y, co
 
 void rst::rasterizer::draw(std::vector<Triangle *> &TriangleList) {
 
-    float f1 = (50 - 0.1) / 2.0;
-    float f2 = (50 + 0.1) / 2.0;
+    float f1 = (50 - 0.1f) / 2.0f;
+    float f2 = (50 + 0.1f) / 2.0f;
 
     Eigen::Matrix4f mvp = projection * view * model;
     for (const auto& t:TriangleList)
@@ -214,8 +213,8 @@ void rst::rasterizer::draw(std::vector<Triangle *> &TriangleList) {
         //Viewport transformation
         for (auto & vert : v)
         {
-            vert.x() = 0.5*width*(vert.x()+1.0);
-            vert.y() = 0.5*height*(vert.y()+1.0);
+            vert.x() = 0.5f*width*(vert.x()+1.0f);
+            vert.y() = 0.5f*height*(vert.y()+1.0f);
             vert.z() = vert.z() * f1 + f2;
         }
 
@@ -231,9 +230,9 @@ void rst::rasterizer::draw(std::vector<Triangle *> &TriangleList) {
             newtri.setNormal(i, n[i].head<3>());
         }
 
-        newtri.setColor(0, 148,121.0,92.0);
-        newtri.setColor(1, 148,121.0,92.0);
-        newtri.setColor(2, 148,121.0,92.0);
+        newtri.setColor(0, 148.0f, 121.0f, 92.0f);
+        newtri.setColor(1, 148.0f, 121.0f, 92.0f);
+        newtri.setColor(2, 148.0f, 121.0f, 92.0f);
 
         // Also pass view space vertice position
         rasterize_triangle(newtri, viewspace_pos);
@@ -264,24 +263,24 @@ void rst::rasterizer::rasterize_triangle(const Triangle& t, const std::array<Eig
 
 
 
-    float left = INT_MAX;
-    float right = INT_MIN;
-    float bottom = INT_MAX;
-    float top = INT_MIN;
+    float left = (float)INT_MAX;
+    float right = (float)INT_MIN;
+    float bottom = (float)INT_MAX;
+    float top = (float)INT_MIN;
     Eigen::Vector2f minpoint, maxpoint;
     left = std::min(std::min(std::min(v[0].x(), v[1].x()), v[2].x()), left);
     right =std::max(std::max(std::max(v[0].x(), v[1].x()), v[2].x()), right);
     bottom =std::min(std::min(std::min(v[0].y(), v[1].y()), v[2].y()), bottom);
     top = std::max(std::max(std::max(v[0].y(), v[1].y()), v[2].y()), top);
 
-    for (int i = left; i <= right; i++)
+    for (int i = (int)left; i <= (int)right; i++)
     {
-        for (int j = bottom; j <= top; j++)
+        for (int j = (int)bottom; j <= (int)top; j++)
         {
             if(insideTriangle(i, j, t.v))
             {
-                auto [alpha, beta, gamma] = computeBarycentric2D(i, j, t.v);
-                float  w_reciprocal = 1.0/(alpha / v[0].w() + beta / v[1].w() + gamma / v[2].w());
+                auto [alpha, beta, gamma] = computeBarycentric2D((float)i, (float)j, t.v);
+                float  w_reciprocal = 1.0f/(alpha / v[0].w() + beta / v[1].w() + gamma / v[2].w());
                 float z_interpolated = alpha * v[0].z() / v[0].w() + beta * v[1].z() / v[1].w() + gamma * v[2].z() / v[2].w();
                 z_interpolated *= w_reciprocal;
 

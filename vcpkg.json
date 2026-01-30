@@ -1,9 +1,10 @@
 {
   "name": "minirasterizer",
   "version": "1.0.0",
-  "description": "Mini Rasterizer - A simple software rasterizer using OpenCV",
+  "description": "Mini Rasterizer - A lightweight software rasterizer using SDL2",
   "dependencies": [
-    "opencv",
-    "eigen3"
+    "sdl2",
+    "eigen3",
+    "stb"
   ]
 }

@@ -27,15 +27,15 @@ void Triangle::setNormal(int ind, Vector3f n){
     normal[ind] = n;
 }
 void Triangle::setColor(int ind, float r, float g, float b) {
-    if((r<0.0) || (r>255.) ||
-       (g<0.0) || (g>255.) ||
-       (b<0.0) || (b>255.)) {
+    if((r<0.0f) || (r>255.0f) ||
+       (g<0.0f) || (g>255.0f) ||
+       (b<0.0f) || (b>255.0f)) {
         fprintf(stderr, "ERROR! Invalid color values");
         fflush(stderr);
         exit(-1);
     }
 
-    color[ind] = Vector3f((float)r/255.,(float)g/255.,(float)b/255.);
+    color[ind] = Vector3f(r/255.0f,g/255.0f,b/255.0f);
     return;
 }
 void Triangle::setTexCoord(int ind, Vector2f uv) {
