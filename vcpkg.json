@@ -1,0 +1,9 @@
+{
+  "name": "minirasterizer",
+  "version": "1.0.0",
+  "description": "Mini Rasterizer - A simple software rasterizer using OpenCV",
+  "dependencies": [
+    "opencv",
+    "eigen3"
+  ]
+}
